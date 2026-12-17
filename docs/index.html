@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunucu Envanter &amp; Sağlık Paneli • Canlı Demo</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="7" rx="2" />
+            <rect x="2" y="14" width="20" height="7" rx="2" />
+            <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+            <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+          </svg>
+        </div>
+        <div>
+          <h1>Sunucu Envanter Paneli</h1>
+          <p>Ajansız (Agentless) SSH Tarama • Canlı CPU / RAM / Disk / Port / Top İşlem İzleme</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-live-toggle" type="button" class="btn btn-orange">
+          Canlı Akış (3sn): AKTİF
+        </button>
+        <button id="btn-export-csv" type="button" class="btn btn-navy">CSV İndir</button>
+        <a href="https://github.com/ferdikocaa/sunucu-envanter/issues/new" target="_blank" rel="noopener" class="btn btn-outline-orange">
+          Öneri / Tavsiye Ver
+        </a>
+        <a href="https://github.com/ferdikocaa/sunucu-envanter" target="_blank" rel="noopener" class="btn btn-navy">
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap stack-lg">
+    <div id="toast-container" class="toast-wrap"></div>
+
+    <!-- Self-Hosted Kurulum Bilgi Bandı -->
+    <section class="panel panel-accent flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <strong class="orange-text text-sm">İnteraktif Canlı Demo</strong>
+        <p class="muted" style="margin:0.2rem 0 0;">
+          Aşağıdaki veriler tarayıcınızda canlı simüle edilir. Gerçek Linux &amp; Windows sunucularınızı kendi ağınızda (çevrimdışı) taramak için:
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <code class="terminal-box" style="padding:0.45rem 0.75rem;max-height:none;">git clone https://github.com/ferdikocaa/sunucu-envanter.git &amp;&amp; cd sunucu-envanter &amp;&amp; PYTHONPATH=. python3 app/server.py</code>
+        <button id="btn-copy-install" type="button" class="btn btn-navy btn-sm">Kopyala</button>
+      </div>
+    </section>
+
+    <!-- 4 KPI Kartı -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Sunucu</div>
+        <div id="kpi-total" class="kpi-val">0</div>
+        <div class="kpi-sub">Linux &amp; Windows envanteri</div>
+      </div>
+      <div class="kpi-card sky">
+        <div class="kpi-label">Sağlıklı (Online)</div>
+        <div id="kpi-online" class="kpi-val">0</div>
+        <div class="kpi-sub">Normal çalışan sunucular</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Uyarı / Kritik</div>
+        <div id="kpi-warn" class="kpi-val">0</div>
+        <div class="kpi-sub">Disk / RAM / Yama alarmı</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Erişilemeyen (Offline)</div>
+        <div id="kpi-offline" class="kpi-val">0</div>
+        <div class="kpi-sub">SSH yanıt vermeyen</div>
+      </div>
+    </section>
+
+    <!-- Envanter Tablosu -->
+    <section class="panel panel-table">
+      <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border-navy);" class="flex flex-wrap items-center justify-between gap-2">
+        <input id="inv-search" type="text" class="field" style="max-width:320px;" placeholder="Sunucu, IP, OS veya port ara..." />
+        <select id="inv-status-filter" class="field" style="max-width:210px;">
+          <option value="all">Tüm Durumlar</option>
+          <option value="alert">Sadece Uyarı / Kritik / Offline</option>
+          <option value="online">Sadece Sağlıklı</option>
+        </select>
+      </div>
+      <div id="inv-table-wrap"></div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

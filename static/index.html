@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunucu Envanter &amp; Sağlık Paneli</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="7" rx="2" />
+            <rect x="2" y="14" width="20" height="7" rx="2" />
+            <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+            <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+          </svg>
+        </div>
+        <div>
+          <h1>Sunucu Envanter Paneli</h1>
+          <p>Ajansız (Agentless) SSH Tarama • CPU / RAM / Disk / Port / Yama Takibi • Otomatik Zamanlayıcı</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-live-toggle" type="button" class="btn btn-outline-orange" title="Açıldığında her 5 saniyede bir canlı CPU/RAM/Disk/Port güncellenir">
+          Canlı İzleme (5sn): Kapalı
+        </button>
+        <button id="btn-auto-settings" type="button" class="btn btn-outline-sky">
+          Otomatik Tarama: Her 30 dk
+        </button>
+        <button id="btn-add-local" type="button" class="btn btn-navy">
+          + Bu Makineyi Tara
+        </button>
+        <a href="/api/export.csv" class="btn btn-navy">CSV İndir</a>
+        <button id="btn-scan-all" type="button" class="btn btn-orange">
+          Tümünü Tara
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap stack-lg">
+    <div id="toast-container" class="toast-wrap"></div>
+
+    <!-- Otomatik Tarama & Alarm Eşiği Paneli -->
+    <section id="settings-panel" class="hidden panel panel-accent text-xs">
+      <div class="flex items-center justify-between" style="border-bottom:1px solid var(--border-navy);padding-bottom:0.6rem;">
+        <strong class="orange-text text-sm">Otomatik Periyodik Tarama &amp; Alarm Eşikleri</strong>
+        <button id="close-settings" type="button" class="btn btn-navy btn-sm">&times;</button>
+      </div>
+      <form id="settings-form" class="filter-grid" style="margin-top:0.85rem;align-items:end;">
+        <label class="toggle-pill" style="height:38px;">
+          <input id="set-enabled" type="checkbox" checked />
+          Arka Plan Otomatik Tarama Aktif
+        </label>
+        <div>
+          <label class="muted">Tarama Aralığı (Dakika)</label>
+          <select id="set-minutes" class="field">
+            <option value="5">Her 5 dakikada bir</option>
+            <option value="15">Her 15 dakikada bir</option>
+            <option value="30" selected>Her 30 dakikada bir</option>
+            <option value="60">Saatlik (60 dk)</option>
+            <option value="360">6 saatte bir</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">Disk Kritik Eşiği (%)</label>
+          <input id="set-disk" type="number" value="85" min="50" max="99" class="field" />
+        </div>
+        <div>
+          <label class="muted">RAM Uyarı Eşiği (%)</label>
+          <input id="set-ram" type="number" value="90" min="50" max="99" class="field" />
+        </div>
+        <button type="submit" class="btn btn-orange">Ayarları Kaydet</button>
+      </form>
+    </section>
+
+    <!-- 4 KPI Kartı -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Sunucu</div>
+        <div id="kpi-total" class="kpi-val">0</div>
+        <div class="kpi-sub">Envanterde kayıtlı</div>
+      </div>
+      <div class="kpi-card sky">
+        <div class="kpi-label">Sağlıklı (Online)</div>
+        <div id="kpi-online" class="kpi-val">0</div>
+        <div class="kpi-sub">Normal çalışan sunucular</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Uyarı / Kritik</div>
+        <div id="kpi-warn" class="kpi-val">0</div>
+        <div class="kpi-sub">Disk / RAM / Yama alarmı</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Erişilemeyen (Offline)</div>
+        <div id="kpi-offline" class="kpi-val">0</div>
+        <div class="kpi-sub">SSH yanıt vermeyen</div>
+      </div>
+    </section>
+
+    <div class="split-grid">
+      <!-- Sol: Sunucu Ekle / Toplu İçe Aktar -->
+      <section class="panel panel-accent stack-md" style="height:fit-content;">
+        <div class="flex gap-2">
+          <button id="mode-single-btn" type="button" class="btn btn-orange flex-1 btn-sm">Tekil Sunucu Ekle</button>
+          <button id="mode-bulk-btn" type="button" class="btn btn-navy flex-1 btn-sm">Toplu IP İçe Aktar</button>
+        </div>
+
+        <!-- Tekil Form -->
+        <form id="single-form" class="stack-sm text-xs">
+          <div class="grid-2">
+            <div>
+              <label class="muted">Sunucu Adı</label>
+              <input id="s-name" type="text" required class="field" placeholder="örn: Prod DB 1" />
+            </div>
+            <div>
+              <label class="muted">Grup / Ortam</label>
+              <input id="s-group" type="text" value="Prod" class="field" placeholder="Prod / Test / Müşteri" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label class="muted">Host / IP</label>
+              <input id="s-host" type="text" required class="field font-mono" placeholder="10.0.1.15" />
+            </div>
+            <div>
+              <label class="muted">Port</label>
+              <input id="s-port" type="number" value="22" class="field" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="muted">Bağlantı Tipi</label>
+              <select id="s-type" class="field">
+                <option value="ssh_linux">Linux (SSH)</option>
+                <option value="ssh_windows">Windows Server (OpenSSH)</option>
+                <option value="local">Bu Makine (Localhost)</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Kullanıcı</label>
+              <input id="s-user" type="text" value="root" class="field" />
+            </div>
+          </div>
+
+          <div>
+            <label class="muted">SSH Anahtar Yolu (opsiyonel)</label>
+            <input id="s-key" type="text" class="field font-mono" placeholder="~/.ssh/id_ed25519" />
+          </div>
+
+          <button type="submit" class="btn btn-orange w-full">Ekle ve Hemen Tara</button>
+        </form>
+
+        <!-- Toplu İçe Aktar Form -->
+        <form id="bulk-form" class="hidden stack-sm text-xs">
+          <p class="muted" style="margin:0;">Her satıra <code>SunucuAdi IP [Port]</code> veya sadece <code>IP</code> yazın:</p>
+          <textarea id="b-raw" rows="5" class="field font-mono" placeholder="Web-01 10.0.1.10 22&#10;DB-01 10.0.1.20&#10;10.0.1.30"></textarea>
+          <div class="grid-2">
+            <input id="b-group" type="text" value="Genel" class="field" placeholder="Grup" />
+            <select id="b-type" class="field">
+              <option value="ssh_linux">Linux (SSH)</option>
+              <option value="ssh_windows">Windows (OpenSSH)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <input id="b-user" type="text" value="root" class="field" placeholder="Kullanıcı" />
+            <input id="b-key" type="text" class="field font-mono" placeholder="~/.ssh/id_ed25519" />
+          </div>
+          <button type="submit" class="btn btn-orange w-full">Toplu İçe Aktar</button>
+        </form>
+      </section>
+
+      <!-- Sağ: Envanter Tablosu -->
+      <section class="panel panel-table">
+        <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border-navy);" class="flex flex-wrap items-center justify-between gap-2">
+          <input id="inv-search" type="text" class="field" style="max-width:300px;" placeholder="Sunucu, IP, OS veya port ara..." />
+          <select id="inv-status-filter" class="field" style="max-width:190px;">
+            <option value="all">Tüm Durumlar</option>
+            <option value="alert">Sadece Uyarı / Kritik / Offline</option>
+            <option value="online">Sadece Sağlıklı</option>
+          </select>
+        </div>
+
+        <div id="inv-table-wrap">
+          <div class="text-center muted" style="padding:3rem;">Yükleniyor...</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
