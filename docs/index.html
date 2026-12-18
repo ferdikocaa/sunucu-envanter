@@ -11,7 +11,7 @@
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-mark">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <rect x="2" y="3" width="20" height="7" rx="2" />
             <rect x="2" y="14" width="20" height="7" rx="2" />
             <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
@@ -19,70 +19,124 @@
           </svg>
         </div>
         <div>
-          <h1>Sunucu Envanter Paneli</h1>
-          <p>Ajansız (Agentless) SSH Tarama • Canlı CPU / RAM / Disk / Port / Top İşlem İzleme</p>
+          <h1>Sunucu Envanter</h1>
+          <p>Ajansız SSH İzleme &amp; Sağlık Merkezi</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-live-toggle" type="button" class="btn btn-orange">
-          Canlı Akış (3sn): AKTİF
-        </button>
-        <button id="btn-export-csv" type="button" class="btn btn-navy">CSV İndir</button>
-        <a href="https://github.com/ferdikocaa/sunucu-envanter/issues/new" target="_blank" rel="noopener" class="btn btn-outline-orange">
+        <button id="btn-export-csv" type="button" class="btn btn-soft">CSV Rapor</button>
+        <a href="https://github.com/ferdikocaa/sunucu-envanter/issues/new" target="_blank" rel="noopener" class="btn btn-soft">
           Öneri / Tavsiye Ver
         </a>
-        <a href="https://github.com/ferdikocaa/sunucu-envanter" target="_blank" rel="noopener" class="btn btn-navy">
+        <a href="https://github.com/ferdikocaa/sunucu-envanter" target="_blank" rel="noopener" class="btn btn-primary">
           GitHub
         </a>
       </div>
     </div>
   </header>
 
+  <section class="hero-band">
+    <div class="container hero-grid">
+      <div>
+        <h2 class="hero-title">
+          Altyapınız <span class="accent">Tek Ekranda</span>
+        </h2>
+        <p class="hero-desc">
+          Linux ve Windows sunucularınızın canlı CPU, RAM, disk, açık port ve kaynak tüketimini ajan kurmadan tek ekrandan izleyin.
+        </p>
+        <div class="hero-pills">
+          <button id="btn-live-toggle" type="button" class="pill-btn active-live">
+            <span id="live-dot" style="width:8px;height:8px;border-radius:999px;background:#16a34a;display:inline-block;"></span>
+            <span id="live-label">Canlı Akış (3sn): AKTİF</span>
+          </button>
+          <button id="btn-copy-install" type="button" class="pill-btn">
+            <svg width="14" height="14" fill="none" stroke="#1673c2" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Kurulum Komutunu Kopyala
+          </button>
+        </div>
+      </div>
+
+      <div class="hub-frame">
+        <div class="hub-layout">
+          <div class="hub-center-card">
+            <div class="hub-center-label">Envanterdeki Sunucu</div>
+            <div class="hub-center-num"><span id="kpi-total">0</span> <small style="font-size:0.85rem;font-weight:600;color:#64748b;">sunucu</small></div>
+            <div id="kpi-avg-sub" class="hub-center-sub">Canlı demo aktif</div>
+          </div>
+
+          <svg class="hub-connectors" viewBox="0 0 56 250" fill="none">
+            <path d="M0 112 H16 L24 104 V34 L32 26 H56" stroke="#9ec2ee" stroke-width="1.4" />
+            <path d="M0 121 H20 L28 113 V96 L36 88 H56" stroke="#9ec2ee" stroke-width="1.4" />
+            <path d="M0 130 H20 L28 138 V154 L36 162 H56" stroke="#9ec2ee" stroke-width="1.4" />
+            <path d="M0 139 H16 L24 147 V216 L32 224 H56" stroke="#f5b942" stroke-width="1.6" />
+            <circle cx="0" cy="112" r="2.5" fill="#9ec2ee" />
+            <circle cx="0" cy="121" r="2.5" fill="#9ec2ee" />
+            <circle cx="0" cy="130" r="2.5" fill="#9ec2ee" />
+            <circle cx="0" cy="139" r="2.5" fill="#f5b942" />
+          </svg>
+
+          <div class="hub-stat-list">
+            <div class="hub-stat-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="2" y="4" width="20" height="6" rx="2" /><rect x="2" y="14" width="20" height="6" rx="2" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Sağlıklı sunucu</span>
+              </div>
+              <span id="kpi-online" class="hub-stat-val">0</span>
+            </div>
+
+            <div class="hub-stat-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 000 18M12 3a14 14 0 010 18" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Açık dinleyen port</span>
+              </div>
+              <span id="kpi-ports" class="hub-stat-val">0</span>
+            </div>
+
+            <div class="hub-stat-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Erişilemeyen (Offline)</span>
+              </div>
+              <span id="kpi-offline" class="hub-stat-val">0</span>
+            </div>
+
+            <div class="hub-stat-card alert-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Kritik / Uyarı</span>
+              </div>
+              <span id="kpi-warn" class="hub-stat-val">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <main class="container main-wrap stack-lg">
     <div id="toast-container" class="toast-wrap"></div>
 
-    <!-- Self-Hosted Kurulum Bilgi Bandı -->
-    <section class="panel panel-accent flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div>
-        <strong class="orange-text text-sm">İnteraktif Canlı Demo</strong>
-        <p class="muted" style="margin:0.2rem 0 0;">
-          Aşağıdaki veriler tarayıcınızda canlı simüle edilir. Gerçek Linux &amp; Windows sunucularınızı kendi ağınızda (çevrimdışı) taramak için:
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <code class="terminal-box" style="padding:0.45rem 0.75rem;max-height:none;">git clone https://github.com/ferdikocaa/sunucu-envanter.git &amp;&amp; cd sunucu-envanter &amp;&amp; PYTHONPATH=. python3 app/server.py</code>
-        <button id="btn-copy-install" type="button" class="btn btn-navy btn-sm">Kopyala</button>
-      </div>
-    </section>
-
-    <!-- 4 KPI Kartı -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Toplam Sunucu</div>
-        <div id="kpi-total" class="kpi-val">0</div>
-        <div class="kpi-sub">Linux &amp; Windows envanteri</div>
-      </div>
-      <div class="kpi-card sky">
-        <div class="kpi-label">Sağlıklı (Online)</div>
-        <div id="kpi-online" class="kpi-val">0</div>
-        <div class="kpi-sub">Normal çalışan sunucular</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Uyarı / Kritik</div>
-        <div id="kpi-warn" class="kpi-val">0</div>
-        <div class="kpi-sub">Disk / RAM / Yama alarmı</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Erişilemeyen (Offline)</div>
-        <div id="kpi-offline" class="kpi-val">0</div>
-        <div class="kpi-sub">SSH yanıt vermeyen</div>
-      </div>
-    </section>
-
-    <!-- Envanter Tablosu -->
     <section class="panel panel-table">
-      <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border-navy);" class="flex flex-wrap items-center justify-between gap-2">
+      <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);" class="flex flex-wrap items-center justify-between gap-2">
         <input id="inv-search" type="text" class="field" style="max-width:320px;" placeholder="Sunucu, IP, OS veya port ara..." />
         <select id="inv-status-filter" class="field" style="max-width:210px;">
           <option value="all">Tüm Durumlar</option>

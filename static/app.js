@@ -6,25 +6,6 @@ const invState = {
   liveTimer: null,
 };
 
-function renderSparkline(history, key, color) {
-  const pts = (history || []).map((h) => h[key]).filter((v) => v !== null && v !== undefined);
-  if (pts.length < 2) {
-    return `<div class="muted" style="font-size:0.65rem;">Grafik için en az 2 tarama gerekli</div>`;
-  }
-  const w = 180;
-  const h = 42;
-  const step = w / Math.max(1, pts.length - 1);
-  const coords = pts.map((v, i) => {
-    const x = (i * step).toFixed(1);
-    const y = (h - (Math.min(100, Math.max(0, v)) / 100) * (h - 6) - 3).toFixed(1);
-    return `${x},${y}`;
-  });
-  return `
-    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;background:#040b18;border:1px solid var(--border-navy);border-radius:8px;">
-      <polyline fill="none" stroke="${color}" stroke-width="2" points="${coords.join(" ")}" />
-    </svg>`;
-}
-
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
   return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -41,24 +22,38 @@ function showToast(msg) {
 
 function statusChip(st) {
   if (st === "online") return `<span class="chip chip-ok">Online</span>`;
-  if (st === "warning") return `<span class="chip chip-orange">Uyarı</span>`;
+  if (st === "warning") return `<span class="chip chip-amber">Uyarı</span>`;
   if (st === "critical") return `<span class="chip chip-err">Kritik</span>`;
   if (st === "offline") return `<span class="chip chip-err">Offline</span>`;
   return `<span class="chip">Bekliyor</span>`;
 }
 
-function meterBar(label, pct, subText, isOrange) {
+function meterBar(label, pct, subText) {
   if (pct === null || pct === undefined) return `<span class="muted">-</span>`;
-  const cls = pct >= 85 ? "tr" : isOrange ? "tr" : "gl";
+  const cls = pct >= 90 ? "red" : pct >= 75 ? "amber" : "blue";
+  const txtCls = pct >= 90 ? "amber-text" : "navy-text";
   return `
-    <div class="vol-row" style="min-width:130px;">
+    <div class="vol-row">
       <div class="vol-head">
         <span class="muted">${escapeHtml(label)}</span>
-        <strong class="${pct >= 85 ? "orange-text" : "white-text"}">%${pct}</strong>
+        <strong class="${txtCls}">%${pct}</strong>
       </div>
       <div class="vol-track"><div class="vol-fill ${cls}" style="width:${Math.min(100, Math.max(4, pct))}%"></div></div>
       ${subText ? `<div class="muted" style="font-size:0.65rem;">${escapeHtml(subText)}</div>` : ""}
     </div>`;
+}
+
+function renderSparkline(history, key, color) {
+  const pts = (history || []).map((h) => h[key]).filter((v) => v !== null && v !== undefined);
+  if (pts.length < 2) {
+    return `<div class="muted" style="font-size:0.68rem;">Grafik için en az 2 tarama gerekli</div>`;
+  }
+  const w = 185, h = 44, step = w / Math.max(1, pts.length - 1);
+  const coords = pts.map((v, i) => `${(i * step).toFixed(1)},${(h - (Math.min(100, Math.max(0, v)) / 100) * (h - 6) - 3).toFixed(1)}`);
+  return `
+    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;background:#f8fafd;border:1px solid #e3ebf6;border-radius:8px;">
+      <polyline fill="none" stroke="${color}" stroke-width="2.2" points="${coords.join(" ")}" />
+    </svg>`;
 }
 
 function renderInventory() {
@@ -66,10 +61,20 @@ function renderInventory() {
   const sf = document.getElementById("inv-status-filter").value;
 
   const all = invState.servers;
+  const totalPorts = all.reduce((acc, s) => acc + (s.open_ports || []).length, 0);
+  const cpus = all.map((s) => s.cpu_pct).filter((v) => v !== null && v !== undefined);
+  const rams = all.map((s) => s.ram_pct).filter((v) => v !== null && v !== undefined);
+  const avgCpu = cpus.length ? Math.round(cpus.reduce((a, b) => a + b, 0) / cpus.length) : null;
+  const avgRam = rams.length ? Math.round(rams.reduce((a, b) => a + b, 0) / rams.length) : null;
+
   document.getElementById("kpi-total").textContent = String(all.length);
   document.getElementById("kpi-online").textContent = String(all.filter((s) => s.status === "online").length);
+  document.getElementById("kpi-ports").textContent = String(totalPorts);
   document.getElementById("kpi-warn").textContent = String(all.filter((s) => s.status === "warning" || s.status === "critical").length);
   document.getElementById("kpi-offline").textContent = String(all.filter((s) => s.status === "offline").length);
+  document.getElementById("kpi-avg-sub").textContent = avgCpu !== null
+    ? `Ort. CPU %${avgCpu} • Ort. RAM %${avgRam ?? "-"}`
+    : "Tarama bekleniyor";
 
   const list = all.filter((s) => {
     if (sf === "online" && s.status !== "online") return false;
@@ -114,40 +119,40 @@ function renderInventory() {
               const ramSub = s.ram_total_mb ? `${(s.ram_used_mb / 1024).toFixed(1)} / ${(s.ram_total_mb / 1024).toFixed(1)} GB` : "";
               const diskSub = s.disk_total_gb ? `${s.disk_used_gb} / ${s.disk_total_gb} GB` : "";
               const cpuSub = `${s.cpu_cores || "-"} çekirdek • Load: ${s.cpu_load || "-"}`;
-              const portsHtml = (s.open_ports || []).slice(0, 5).map((p) => `<span class="chip font-mono">${escapeHtml(p)}</span>`).join(" ");
-              const extraPorts = (s.open_ports || []).length > 5 ? `<span class="chip chip-orange">+${s.open_ports.length - 5} port</span>` : "";
+              const portsHtml = (s.open_ports || []).slice(0, 4).map((p) => `<span class="chip font-mono">${escapeHtml(p)}</span>`).join(" ");
+              const extraPorts = (s.open_ports || []).length > 4 ? `<span class="chip chip-blue">+${s.open_ports.length - 4} port</span>` : "";
               const svcsHtml = Object.keys(s.services || {}).map((k) => `<span class="chip chip-ok">${escapeHtml(k)}</span>`).join(" ");
-              const alertsHtml = (s.alerts || []).map((a) => `<div class="orange-text" style="font-size:0.68rem;margin-top:3px;">• ${escapeHtml(a)}</div>`).join("");
+              const alertsHtml = (s.alerts || []).map((a) => `<div class="amber-text" style="font-size:0.7rem;margin-top:3px;font-weight:600;">• ${escapeHtml(a)}</div>`).join("");
 
               const detailRow = expanded
                 ? `
-                <tr style="background:#06132b;">
+                <tr class="detail-row">
                   <td colspan="6" style="padding:1rem 1.2rem;">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;">
-                      <div class="stack-sm">
-                        <strong class="orange-text text-xs">Canlı Trend (Son ${(s.history || []).length} ölçüm)</strong>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.9rem;">
+                      <div class="detail-card stack-sm">
+                        <strong class="navy-text text-xs">Canlı Trend (Son ${(s.history || []).length} ölçüm)</strong>
                         <div class="flex flex-wrap gap-3">
                           <div>
-                            <div class="muted" style="font-size:0.66rem;margin-bottom:3px;">CPU % (${s.cpu_pct ?? "-"}%)</div>
-                            ${renderSparkline(s.history, "cpu_pct", "#ff6b00")}
+                            <div class="muted" style="font-size:0.68rem;margin-bottom:3px;">CPU % (${s.cpu_pct ?? "-"}%)</div>
+                            ${renderSparkline(s.history, "cpu_pct", "#1673c2")}
                           </div>
                           <div>
-                            <div class="muted" style="font-size:0.66rem;margin-bottom:3px;">RAM % (${s.ram_pct ?? "-"}%)</div>
-                            ${renderSparkline(s.history, "ram_pct", "#38bdf8")}
+                            <div class="muted" style="font-size:0.68rem;margin-bottom:3px;">RAM % (${s.ram_pct ?? "-"}%)</div>
+                            ${renderSparkline(s.history, "ram_pct", "#e68a00")}
                           </div>
                         </div>
                       </div>
 
-                      <div class="stack-sm">
-                        <strong class="sky-text text-xs">En Çok Kaynak Tüketen İşlemler (Top 5)</strong>
+                      <div class="detail-card stack-sm">
+                        <strong class="navy-text text-xs">En Çok Kaynak Tüketen İşlemler (Top 5)</strong>
                         ${
                           (s.top_processes || []).length
-                            ? `<div style="border:1px solid var(--border-navy);border-radius:8px;overflow:hidden;font-size:0.7rem;">
+                            ? `<div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:0.71rem;">
                                 ${s.top_processes
                                   .map(
-                                    (p) => `<div class="flex items-center justify-between gap-2" style="padding:4px 8px;border-bottom:1px solid rgba(96,145,224,0.12);">
-                                      <span class="white-text font-mono">${escapeHtml(p.name)} <span class="muted">(${escapeHtml(p.pid)})</span></span>
-                                      <span class="font-mono"><strong class="orange-text">CPU ${escapeHtml(p.cpu)}%</strong> • <span class="sky-text">RAM ${escapeHtml(p.mem)}%</span></span>
+                                    (p) => `<div class="flex items-center justify-between gap-2" style="padding:5px 8px;border-bottom:1px solid var(--border);">
+                                      <span class="navy-text font-mono">${escapeHtml(p.name)} <span class="muted">(${escapeHtml(p.pid)})</span></span>
+                                      <span class="font-mono"><strong class="blue-text">CPU ${escapeHtml(p.cpu)}%</strong> • <span class="amber-text">RAM ${escapeHtml(p.mem)}%</span></span>
                                     </div>`
                                   )
                                   .join("")}
@@ -156,12 +161,12 @@ function renderInventory() {
                         }
                       </div>
 
-                      <div class="stack-sm">
-                        <strong class="white-text text-xs">Tüm Açık Dinleyen Portlar (${(s.open_ports || []).length})</strong>
+                      <div class="detail-card stack-sm">
+                        <strong class="navy-text text-xs">Tüm Açık Dinleyen Portlar (${(s.open_ports || []).length})</strong>
                         <div class="flex flex-wrap gap-1">
                           ${(s.open_ports || []).map((p) => `<span class="chip font-mono">${escapeHtml(p)}</span>`).join("") || "<span class='muted'>Port yok</span>"}
                         </div>
-                        <div class="muted" style="font-size:0.66rem;">IP'ler: ${escapeHtml((s.ip_addresses || []).join(", ") || "-")}</div>
+                        <div class="muted" style="font-size:0.68rem;">IP'ler: ${escapeHtml((s.ip_addresses || []).join(", ") || "-")}</div>
                       </div>
                     </div>
                   </td>
@@ -172,34 +177,32 @@ function renderInventory() {
               <tr>
                 <td>
                   <div class="flex flex-wrap items-center gap-2">
-                    <strong class="white-text text-sm">${escapeHtml(s.name)}</strong>
-                    <span class="chip chip-sky">${escapeHtml(s.group_name)}</span>
+                    <strong class="navy-text text-sm">${escapeHtml(s.name)}</strong>
+                    <span class="chip chip-blue">${escapeHtml(s.group_name)}</span>
                   </div>
-                  <div class="font-mono muted" style="font-size:0.7rem;margin-top:2px;">${escapeHtml(s.host)} • ${escapeHtml(s.os_name || "-")}</div>
-                  <div class="muted" style="font-size:0.66rem;">Uptime: ${escapeHtml(s.uptime || "-")} ${s.pending_updates !== null && s.pending_updates !== undefined ? `• Yama: ${s.pending_updates}` : ""}</div>
+                  <div class="font-mono muted" style="font-size:0.71rem;margin-top:2px;">${escapeHtml(s.host)} • ${escapeHtml(s.os_name || "-")}</div>
+                  <div class="muted" style="font-size:0.68rem;">Uptime: ${escapeHtml(s.uptime || "-")} ${s.pending_updates !== null && s.pending_updates !== undefined ? `• Yama: ${s.pending_updates}` : ""}</div>
                 </td>
                 <td>
                   ${statusChip(s.status)}
                   ${alertsHtml}
-                  ${s.last_error ? `<div style="color:#fda4af;font-size:0.66rem;margin-top:3px;max-width:190px;">${escapeHtml(s.last_error)}</div>` : ""}
+                  ${s.last_error ? `<div style="color:#dc2626;font-size:0.68rem;margin-top:3px;max-width:190px;">${escapeHtml(s.last_error)}</div>` : ""}
                 </td>
                 <td>
                   <div class="stack-sm">
-                    ${meterBar("CPU", s.cpu_pct, cpuSub, true)}
-                    ${meterBar("RAM", s.ram_pct, ramSub, false)}
+                    ${meterBar("CPU", s.cpu_pct, cpuSub)}
+                    ${meterBar("RAM", s.ram_pct, ramSub)}
                   </div>
                 </td>
-                <td>
-                  ${meterBar("Disk", s.disk_pct, diskSub, true)}
-                </td>
+                <td>${meterBar("Disk", s.disk_pct, diskSub)}</td>
                 <td>
                   <div class="flex flex-wrap gap-1">${portsHtml || "<span class='muted'>-</span>"} ${extraPorts}</div>
                   ${svcsHtml ? `<div class="flex flex-wrap gap-1" style="margin-top:4px;">${svcsHtml}</div>` : ""}
                 </td>
                 <td class="text-right" style="white-space:nowrap;">
                   <div class="inline-flex flex-wrap justify-end gap-1">
-                    <button type="button" onclick="toggleDetail(${s.id})" class="btn ${expanded ? "btn-orange" : "btn-outline-sky"} btn-sm">${expanded ? "Gizle" : "Detay"}</button>
-                    <button type="button" onclick="scanOne(${s.id})" ${scanning ? "disabled" : ""} class="btn btn-navy btn-sm">${scanning ? "..." : "Tara"}</button>
+                    <button type="button" onclick="toggleDetail(${s.id})" class="btn ${expanded ? "btn-primary" : "btn-soft"} btn-sm">${expanded ? "Gizle" : "Detay"}</button>
+                    <button type="button" onclick="scanOne(${s.id})" ${scanning ? "disabled" : ""} class="btn btn-soft btn-sm">${scanning ? "..." : "Tara"}</button>
                     <button type="button" onclick="removeServer(${s.id}, '${escapeHtml(s.name)}')" class="btn btn-danger btn-sm">Sil</button>
                   </div>
                 </td>
@@ -226,8 +229,8 @@ async function fetchSettings() {
   document.getElementById("set-minutes").value = String(s.auto_scan_minutes);
   document.getElementById("set-disk").value = String(s.disk_alert_pct);
   document.getElementById("set-ram").value = String(s.ram_alert_pct);
-  document.getElementById("btn-auto-settings").textContent = s.auto_scan_enabled
-    ? `Otomatik Tarama: Her ${s.auto_scan_minutes} dk`
+  document.getElementById("auto-label").textContent = s.auto_scan_enabled
+    ? `Otomatik Tarama: ${s.auto_scan_minutes} dk`
     : "Otomatik Tarama: Kapalı";
 }
 
@@ -337,9 +340,12 @@ window.toggleDetail = function (id) {
 document.getElementById("btn-live-toggle").addEventListener("click", () => {
   invState.liveMode = !invState.liveMode;
   const btn = document.getElementById("btn-live-toggle");
+  const dot = document.getElementById("live-dot");
+  const lbl = document.getElementById("live-label");
   if (invState.liveMode) {
-    btn.className = "btn btn-orange";
-    btn.textContent = "Canlı İzleme (5sn): AKTİF";
+    btn.classList.add("active-live");
+    dot.style.background = "#16a34a";
+    lbl.textContent = "Canlı İzleme (5sn): AKTİF";
     showToast("Canlı izleme açıldı (her 5 saniyede bir güncellenir).");
     const tick = async () => {
       await fetch("/api/servers/scan-all", { method: "POST" });
@@ -348,8 +354,9 @@ document.getElementById("btn-live-toggle").addEventListener("click", () => {
     tick();
     invState.liveTimer = setInterval(tick, 5000);
   } else {
-    btn.className = "btn btn-outline-orange";
-    btn.textContent = "Canlı İzleme (5sn): Kapalı";
+    btn.classList.remove("active-live");
+    dot.style.background = "#94a3b8";
+    lbl.textContent = "Canlı İzleme (5sn): Kapalı";
     if (invState.liveTimer) clearInterval(invState.liveTimer);
     invState.liveTimer = null;
     showToast("Canlı izleme durduruldu.");
@@ -361,14 +368,14 @@ document.getElementById("close-settings").addEventListener("click", () => docume
 document.getElementById("mode-single-btn").addEventListener("click", () => {
   document.getElementById("single-form").classList.remove("hidden");
   document.getElementById("bulk-form").classList.add("hidden");
-  document.getElementById("mode-single-btn").className = "btn btn-orange flex-1 btn-sm";
-  document.getElementById("mode-bulk-btn").className = "btn btn-navy flex-1 btn-sm";
+  document.getElementById("mode-single-btn").className = "btn btn-primary flex-1 btn-sm";
+  document.getElementById("mode-bulk-btn").className = "btn btn-soft flex-1 btn-sm";
 });
 document.getElementById("mode-bulk-btn").addEventListener("click", () => {
   document.getElementById("bulk-form").classList.remove("hidden");
   document.getElementById("single-form").classList.add("hidden");
-  document.getElementById("mode-bulk-btn").className = "btn btn-orange flex-1 btn-sm";
-  document.getElementById("mode-single-btn").className = "btn btn-navy flex-1 btn-sm";
+  document.getElementById("mode-bulk-btn").className = "btn btn-primary flex-1 btn-sm";
+  document.getElementById("mode-single-btn").className = "btn btn-soft flex-1 btn-sm";
 });
 document.getElementById("inv-search").addEventListener("input", renderInventory);
 document.getElementById("inv-status-filter").addEventListener("change", renderInventory);

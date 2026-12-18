@@ -7,11 +7,12 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <!-- Bembeyaz Minimal Üst Navbar -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-mark">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <rect x="2" y="3" width="20" height="7" rx="2" />
             <rect x="2" y="14" width="20" height="7" rx="2" />
             <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
@@ -19,45 +20,135 @@
           </svg>
         </div>
         <div>
-          <h1>Sunucu Envanter Paneli</h1>
-          <p>Ajansız (Agentless) SSH Tarama • CPU / RAM / Disk / Port / Yama Takibi • Otomatik Zamanlayıcı</p>
+          <h1>Sunucu Envanter</h1>
+          <p>Ajansız SSH İzleme &amp; Sağlık Merkezi</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-live-toggle" type="button" class="btn btn-outline-orange" title="Açıldığında her 5 saniyede bir canlı CPU/RAM/Disk/Port güncellenir">
-          Canlı İzleme (5sn): Kapalı
-        </button>
-        <button id="btn-auto-settings" type="button" class="btn btn-outline-sky">
-          Otomatik Tarama: Her 30 dk
-        </button>
-        <button id="btn-add-local" type="button" class="btn btn-navy">
-          + Bu Makineyi Tara
-        </button>
-        <a href="/api/export.csv" class="btn btn-navy">CSV İndir</a>
-        <button id="btn-scan-all" type="button" class="btn btn-orange">
-          Tümünü Tara
-        </button>
+        <button id="btn-add-local" type="button" class="btn btn-soft">+ Bu Makineyi Tara</button>
+        <a href="/api/export.csv" class="btn btn-soft">CSV Rapor</a>
+        <button id="btn-scan-all" type="button" class="btn btn-primary">Tümünü Tara</button>
       </div>
     </div>
   </header>
+
+  <!-- Pastel Buz-Mavisi Hero + Devre Çizgili Bağlantılı Kartlar -->
+  <section class="hero-band">
+    <div class="container hero-grid">
+      <div>
+        <h2 class="hero-title">
+          Altyapınız <span class="accent">Tek Ekranda</span>
+        </h2>
+        <p class="hero-desc">
+          Linux ve Windows sunucularınızın canlı CPU, RAM, disk, açık port ve servis durumlarını ajan kurmadan buradan takip edebilirsiniz.
+        </p>
+        <div class="hero-pills">
+          <button id="btn-live-toggle" type="button" class="pill-btn">
+            <span style="width:8px;height:8px;border-radius:999px;background:#94a3b8;display:inline-block;" id="live-dot"></span>
+            <span id="live-label">Canlı İzleme (5sn): Kapalı</span>
+          </button>
+          <button id="btn-auto-settings" type="button" class="pill-btn">
+            <svg width="14" height="14" fill="none" stroke="#16a34a" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+            </svg>
+            <span id="auto-label">Otomatik Tarama: 30 dk</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bağlantılı Kart Diyagramı -->
+      <div class="hub-frame">
+        <div class="hub-layout">
+          <div class="hub-center-card">
+            <div class="hub-center-label">Envanterdeki Sunucu</div>
+            <div class="hub-center-num"><span id="kpi-total">0</span> <small style="font-size:0.85rem;font-weight:600;color:#64748b;">sunucu</small></div>
+            <div id="kpi-avg-sub" class="hub-center-sub">Ortalama CPU / RAM hazır</div>
+          </div>
+
+          <!-- Zarif SVG Devre Çizgileri -->
+          <svg class="hub-connectors" viewBox="0 0 56 250" fill="none">
+            <path d="M0 112 H16 L24 104 V34 L32 26 H56" stroke="#9ec2ee" stroke-width="1.4" />
+            <path d="M0 121 H20 L28 113 V96 L36 88 H56" stroke="#9ec2ee" stroke-width="1.4" />
+            <path d="M0 130 H20 L28 138 V154 L36 162 H56" stroke="#9ec2ee" stroke-width="1.4" />
+            <path d="M0 139 H16 L24 147 V216 L32 224 H56" stroke="#f5b942" stroke-width="1.6" />
+            <circle cx="0" cy="112" r="2.5" fill="#9ec2ee" />
+            <circle cx="0" cy="121" r="2.5" fill="#9ec2ee" />
+            <circle cx="0" cy="130" r="2.5" fill="#9ec2ee" />
+            <circle cx="0" cy="139" r="2.5" fill="#f5b942" />
+          </svg>
+
+          <div class="hub-stat-list">
+            <div class="hub-stat-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="2" y="4" width="20" height="6" rx="2" /><rect x="2" y="14" width="20" height="6" rx="2" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Sağlıklı sunucu</span>
+              </div>
+              <span id="kpi-online" class="hub-stat-val">0</span>
+            </div>
+
+            <div class="hub-stat-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 000 18M12 3a14 14 0 010 18" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Açık dinleyen port</span>
+              </div>
+              <span id="kpi-ports" class="hub-stat-val">0</span>
+            </div>
+
+            <div class="hub-stat-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Erişilemeyen (Offline)</span>
+              </div>
+              <span id="kpi-offline" class="hub-stat-val">0</span>
+            </div>
+
+            <div class="hub-stat-card alert-card">
+              <div class="hub-stat-left">
+                <div class="hub-icon">
+                  <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  </svg>
+                </div>
+                <span class="hub-stat-name">Kritik / Uyarı</span>
+              </div>
+              <span id="kpi-warn" class="hub-stat-val">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main class="container main-wrap stack-lg">
     <div id="toast-container" class="toast-wrap"></div>
 
     <!-- Otomatik Tarama & Alarm Eşiği Paneli -->
-    <section id="settings-panel" class="hidden panel panel-accent text-xs">
-      <div class="flex items-center justify-between" style="border-bottom:1px solid var(--border-navy);padding-bottom:0.6rem;">
-        <strong class="orange-text text-sm">Otomatik Periyodik Tarama &amp; Alarm Eşikleri</strong>
-        <button id="close-settings" type="button" class="btn btn-navy btn-sm">&times;</button>
+    <section id="settings-panel" class="hidden panel text-xs">
+      <div class="flex items-center justify-between" style="border-bottom:1px solid var(--border);padding-bottom:0.65rem;">
+        <strong class="navy-text text-sm">Otomatik Periyodik Tarama &amp; Alarm Eşikleri</strong>
+        <button id="close-settings" type="button" class="btn btn-soft btn-sm">&times;</button>
       </div>
-      <form id="settings-form" class="filter-grid" style="margin-top:0.85rem;align-items:end;">
-        <label class="toggle-pill" style="height:38px;">
+      <form id="settings-form" class="filter-grid" style="margin-top:0.9rem;align-items:end;">
+        <label class="pill-btn" style="height:38px;justify-content:center;">
           <input id="set-enabled" type="checkbox" checked />
-          Arka Plan Otomatik Tarama Aktif
+          Otomatik Tarama Aktif
         </label>
         <div>
-          <label class="muted">Tarama Aralığı (Dakika)</label>
+          <label class="muted">Tarama Aralığı</label>
           <select id="set-minutes" class="field">
             <option value="5">Her 5 dakikada bir</option>
             <option value="15">Her 15 dakikada bir</option>
@@ -74,43 +165,18 @@
           <label class="muted">RAM Uyarı Eşiği (%)</label>
           <input id="set-ram" type="number" value="90" min="50" max="99" class="field" />
         </div>
-        <button type="submit" class="btn btn-orange">Ayarları Kaydet</button>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
       </form>
-    </section>
-
-    <!-- 4 KPI Kartı -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Toplam Sunucu</div>
-        <div id="kpi-total" class="kpi-val">0</div>
-        <div class="kpi-sub">Envanterde kayıtlı</div>
-      </div>
-      <div class="kpi-card sky">
-        <div class="kpi-label">Sağlıklı (Online)</div>
-        <div id="kpi-online" class="kpi-val">0</div>
-        <div class="kpi-sub">Normal çalışan sunucular</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Uyarı / Kritik</div>
-        <div id="kpi-warn" class="kpi-val">0</div>
-        <div class="kpi-sub">Disk / RAM / Yama alarmı</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Erişilemeyen (Offline)</div>
-        <div id="kpi-offline" class="kpi-val">0</div>
-        <div class="kpi-sub">SSH yanıt vermeyen</div>
-      </div>
     </section>
 
     <div class="split-grid">
       <!-- Sol: Sunucu Ekle / Toplu İçe Aktar -->
-      <section class="panel panel-accent stack-md" style="height:fit-content;">
+      <section class="panel stack-md" style="height:fit-content;">
         <div class="flex gap-2">
-          <button id="mode-single-btn" type="button" class="btn btn-orange flex-1 btn-sm">Tekil Sunucu Ekle</button>
-          <button id="mode-bulk-btn" type="button" class="btn btn-navy flex-1 btn-sm">Toplu IP İçe Aktar</button>
+          <button id="mode-single-btn" type="button" class="btn btn-primary flex-1 btn-sm">Tekil Sunucu</button>
+          <button id="mode-bulk-btn" type="button" class="btn btn-soft flex-1 btn-sm">Toplu İçe Aktar</button>
         </div>
 
-        <!-- Tekil Form -->
         <form id="single-form" class="stack-sm text-xs">
           <div class="grid-2">
             <div>
@@ -118,8 +184,8 @@
               <input id="s-name" type="text" required class="field" placeholder="örn: Prod DB 1" />
             </div>
             <div>
-              <label class="muted">Grup / Ortam</label>
-              <input id="s-group" type="text" value="Prod" class="field" placeholder="Prod / Test / Müşteri" />
+              <label class="muted">Grup</label>
+              <input id="s-group" type="text" value="Prod" class="field" />
             </div>
           </div>
 
@@ -139,8 +205,8 @@
               <label class="muted">Bağlantı Tipi</label>
               <select id="s-type" class="field">
                 <option value="ssh_linux">Linux (SSH)</option>
-                <option value="ssh_windows">Windows Server (OpenSSH)</option>
-                <option value="local">Bu Makine (Localhost)</option>
+                <option value="ssh_windows">Windows (OpenSSH)</option>
+                <option value="local">Bu Makine (Local)</option>
               </select>
             </div>
             <div>
@@ -154,12 +220,11 @@
             <input id="s-key" type="text" class="field font-mono" placeholder="~/.ssh/id_ed25519" />
           </div>
 
-          <button type="submit" class="btn btn-orange w-full">Ekle ve Hemen Tara</button>
+          <button type="submit" class="btn btn-primary w-full">Ekle ve Tara</button>
         </form>
 
-        <!-- Toplu İçe Aktar Form -->
         <form id="bulk-form" class="hidden stack-sm text-xs">
-          <p class="muted" style="margin:0;">Her satıra <code>SunucuAdi IP [Port]</code> veya sadece <code>IP</code> yazın:</p>
+          <p class="muted" style="margin:0;">Her satıra <code>SunucuAdi IP [Port]</code> veya <code>IP</code> yazın:</p>
           <textarea id="b-raw" rows="5" class="field font-mono" placeholder="Web-01 10.0.1.10 22&#10;DB-01 10.0.1.20&#10;10.0.1.30"></textarea>
           <div class="grid-2">
             <input id="b-group" type="text" value="Genel" class="field" placeholder="Grup" />
@@ -172,15 +237,15 @@
             <input id="b-user" type="text" value="root" class="field" placeholder="Kullanıcı" />
             <input id="b-key" type="text" class="field font-mono" placeholder="~/.ssh/id_ed25519" />
           </div>
-          <button type="submit" class="btn btn-orange w-full">Toplu İçe Aktar</button>
+          <button type="submit" class="btn btn-primary w-full">Toplu İçe Aktar</button>
         </form>
       </section>
 
       <!-- Sağ: Envanter Tablosu -->
       <section class="panel panel-table">
-        <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border-navy);" class="flex flex-wrap items-center justify-between gap-2">
+        <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);" class="flex flex-wrap items-center justify-between gap-2">
           <input id="inv-search" type="text" class="field" style="max-width:300px;" placeholder="Sunucu, IP, OS veya port ara..." />
-          <select id="inv-status-filter" class="field" style="max-width:190px;">
+          <select id="inv-status-filter" class="field" style="max-width:200px;">
             <option value="all">Tüm Durumlar</option>
             <option value="alert">Sadece Uyarı / Kritik / Offline</option>
             <option value="online">Sadece Sağlıklı</option>
